@@ -1,0 +1,43 @@
+# iceoryx RouDi 内存池配置
+#
+# 用法：
+#   iox-roudi -c /home/nielei/dailywork/ros2_ws/src/camera_demo/config/iox_roudi.toml
+#
+# 关键考量：
+#   ZeroCopyFrameImage 消息 payload = 2332800 字节（1440*1080*1.5，NV12），
+#   加上 iceoryx ChunkHeader(~64B) 和 UserHeader 后约 2.4MB。
+#   iceoryx 会按 size 从小到大挑第一个 >= 请求大小的 mempool 分配 chunk，
+#   所以 **必须至少配一个 size >= 2.4MB 的 pool**，默认 RouDi 最大只到 1MB，
+#   直接跑会 "no matching pool" 失败。
+#
+#   count 是并发未释放 chunk 上限。这里 pub 用 KEEP_LAST/5，
+#   sub 单端 + 少量在途，10 个足够留余量。
+#
+# 内存开销：所有 pool 合计 ≈ 65 MB，一次分配、常驻在 /dev/shm/iceoryx_mgmt / iceoryx_...。
+
+[general]
+version = 1
+
+[[segment]]
+
+# 内部控制消息（心跳、订阅注册等），保留 iceoryx 默认小 chunk 池以便 RouDi 正常工作
+[[segment.mempool]]
+size = 128
+count = 1000
+
+[[segment.mempool]]
+size = 1024
+count = 500
+
+[[segment.mempool]]
+size = 16384
+count = 200
+
+[[segment.mempool]]
+size = 131072
+count = 50
+
+# 用户数据 chunk：为 2.4MB 的 NV12 帧留 4MB 池，10 个并发槽位
+[[segment.mempool]]
+size = 4194304
+count = 10

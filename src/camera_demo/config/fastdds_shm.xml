@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<profiles xmlns="http://www.eprosima.com/XMLSchemas/fastRTPS_Profiles">
+
+  <transport_descriptors>
+    <transport_descriptor>
+      <transport_id>shm_big</transport_id>
+      <type>SHM</type>
+      <segment_size>16777216</segment_size>
+      <maxMessageSize>4194304</maxMessageSize>
+      <port_queue_capacity>512</port_queue_capacity>
+      <healthy_check_timeout_ms>1000</healthy_check_timeout_ms>
+    </transport_descriptor>
+    <transport_descriptor>
+      <transport_id>udp_fallback</transport_id>
+      <type>UDPv4</type>
+    </transport_descriptor>
+  </transport_descriptors>
+
+  <participant profile_name="camera_demo_participant" is_default_profile="true">
+    <rtps>
+      <userTransports>
+        <transport_id>shm_big</transport_id>
+        <transport_id>udp_fallback</transport_id>
+      </userTransports>
+      <useBuiltinTransports>false</useBuiltinTransports>
+    </rtps>
+  </participant>
+
+  <!-- 默认 DataWriter 配置，启用 data_sharing -->
+  <data_writer profile_name="default_publisher" is_default_profile="true">
+    <topic>
+      <name>camera/image_frame_zerocopy</name>
+      <dataType>ZeroCopyFrameImage</dataType>
+      <historyQos>
+        <kind>KEEP_LAST</kind>
+        <depth>10</depth>
+      </historyQos>
+    </topic>
+    <qos>
+      <data_sharing>
+        <kind>AUTOMATIC</kind>
+      </data_sharing>
+      <durability>
+        <kind>VOLATILE</kind>
+      </durability>
+      <reliability>
+        <kind>BEST_EFFORT</kind>
+      </reliability>
+    </qos>
+    <historyMemoryPolicy>PREALLOCATED_WITH_REALLOC</historyMemoryPolicy>
+  </data_writer>
+
+  <!-- 默认 DataReader 配置，启用 data_sharing -->
+  <data_reader profile_name="default_subscriber" is_default_profile="true">
+    <topic>
+      <name>camera/image_frame_zerocopy</name>
+      <dataType>ZeroCopyFrameImage</dataType>
+      <historyQos>
+        <kind>KEEP_LAST</kind>
+        <depth>10</depth>
+      </historyQos>
+    </topic>
+    <qos>
+      <data_sharing>
+        <kind>AUTOMATIC</kind>
+      </data_sharing>
+      <durability>
+        <kind>VOLATILE</kind>
+      </durability>
+      <reliability>
+        <kind>BEST_EFFORT</kind>
+      </reliability>
+    </qos>
+    <historyMemoryPolicy>PREALLOCATED_WITH_REALLOC</historyMemoryPolicy>
+  </data_reader>
+
+</profiles>

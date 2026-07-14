@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Cyclone DDS 域配置：启用 iceoryx 共享内存零拷贝。
+  用法：
+    export RMW_IMPLEMENTATION=rmw_cyclonedds_cpp
+    export CYCLONEDDS_URI=file:///home/nielei/dailywork/ros2_ws/src/camera_demo/config/cyclonedds_shm.xml
+  前提：iox-roudi daemon 已启动（见 config/iox_roudi.toml）。
+  依赖：Cyclone DDS 0.10.x 且编译期开了 -DENABLE_ICEORYX=ON。
+-->
+<CycloneDDS xmlns="https://cdds.io/config"
+            xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+            xsi:schemaLocation="https://cdds.io/config https://raw.githubusercontent.com/eclipse-cyclonedds/cyclonedds/master/etc/cyclonedds.xsd">
+  <Domain Id="any">
+
+    <!-- 开启 iceoryx 后端。LogLevel 只影响 SHM 相关日志，可选：off / fatal / error / warn / info / debug / verbose -->
+    <SharedMemory>
+      <Enable>true</Enable>
+      <LogLevel>info</LogLevel>
+    </SharedMemory>
+
+    <!-- 网络传输：留一个 UDP 兜底路径给 discovery / QoS 不兼容或跨机场景 -->
+    <General>
+      <Interfaces>
+        <NetworkInterface autodetermine="true" priority="default" multicast="default"/>
+      </Interfaces>
+      <AllowMulticast>default</AllowMulticast>
+      <MaxMessageSize>65500B</MaxMessageSize>
+    </General>
+
+    <!-- 大消息在 UDP fallback 场景下的分片/socket 参数，同机 iceoryx 生效时不走 -->
+    <Internal>
+      <SocketReceiveBufferSize min="10MB"/>
+      <SocketSendBufferSize min="10MB"/>
+    </Internal>
+
+  </Domain>
+</CycloneDDS>
